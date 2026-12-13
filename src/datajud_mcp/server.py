@@ -21,12 +21,14 @@ from .analise import verificar_novidades as _novidades
 from .client import DataJudClient, resumir_andamento
 from .djen import DjenClient
 from .glossario import explicar_movimentacao as _explicar_mov
+from .lexml import LexmlClient
 from .cnj import explicar_numero_cnj as _explicar
 from .cnj import validar_numero_cnj as _validar
 
 mcp = FastMCP("datajud-mcp")
 _client = DataJudClient()
 _djen = DjenClient()
+_lexml = LexmlClient()
 
 
 @mcp.tool()
@@ -148,6 +150,49 @@ def links_oficiais(numero: str) -> dict:
     """Links oficiais verificados (DJEN, DataJud e, quando conhecido,
     consulta pública do tribunal) a partir do número CNJ."""
     return _links(numero)
+
+
+@mcp.tool()
+def pesquisar_lexml(termo: str, limite: int = 5) -> dict:
+    """Pesquisa legislação/jurisprudência no acervo público do LexML
+    por termo, com link para a fonte oficial quando houver."""
+    return _lexml.pesquisar(termo, limite=limite)
+
+
+@mcp.prompt()
+def resumir_para_leigo(numero: str) -> str:
+    """Resume o andamento de um processo em linguagem simples."""
+    return (
+        f"Consulte o processo {numero} com resumir_andamento_processo e "
+        "ultimas_movimentacoes, explique cada movimentação recente com "
+        "explicar_movimentacao e resuma em linguagem simples: onde o "
+        "processo está, o que aconteceu por último e o que normalmente "
+        "vem depois. Avise que a base do DataJud pode estar atrasada e "
+        "que isso não é aconselhamento jurídico.")
+
+
+@mcp.prompt()
+def perguntas_para_advogado(numero: str) -> str:
+    """Prepara perguntas para levar ao advogado sobre um processo."""
+    return (
+        f"Consulte o processo {numero} com gerar_relatorio, "
+        "estatisticas_processo e consultar_publicacoes. A partir só do "
+        "que as fontes mostrarem, monte uma lista de perguntas objetivas "
+        "para o advogado: prazos abertos, próxima etapa esperada, "
+        "documentos pendentes e o que a última movimentação significa "
+        "na prática. Não invente fatos que não estejam nas fontes.")
+
+
+@mcp.prompt()
+def o_que_mudou(numero: str, desde: str) -> str:
+    """Explica o que mudou num processo desde uma data."""
+    return (
+        f"Use verificar_novidades para o processo {numero} desde "
+        f"{desde} e consultar_publicacoes para publicações recentes. "
+        "Explique o que mudou, em ordem cronológica, separando ato de "
+        "secretaria de decisão/prazo/audiência. Se nada mudou na base, "
+        "diga isso e lembre que o DataJud pode estar atrasado em "
+        "relação ao tribunal.")
 
 
 def main() -> None:
