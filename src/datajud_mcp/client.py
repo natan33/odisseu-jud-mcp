@@ -26,7 +26,7 @@ from .cnj import NumeroCNJ, parse_numero_cnj
 
 DATAJUD_BASE = "https://api-publica.datajud.cnj.jus.br"
 DATAJUD_WIKI_ACESSO = "https://datajud-wiki.cnj.jus.br/api-publica/acesso/"
-USER_AGENT = "datajud-mcp/0.2.0 (+https://github.com/natan33/datajud-mcp)"
+USER_AGENT = "datajud-mcp/0.3.0 (+https://github.com/natan33/datajud-mcp)"
 
 # (url, headers, body_bytes|None, timeout_s) -> (status, texto)
 Transporte = Callable[[str, dict, bytes | None, float], tuple[int, str]]

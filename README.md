@@ -29,6 +29,8 @@ ferramentas determinísticas, sem inventar andamento.
 | `gerar_relatorio` | Relatório em Markdown pronto para compartilhar. |
 | `links_oficiais` | Só links verificados (DJEN, DataJud e consulta do tribunal quando conhecida). |
 | `pesquisar_lexml` | Legislação/jurisprudência no acervo público do LexML, com link oficial quando houver. |
+| `analisar_modelo_peticao` | Confere planilha × modelo Word de petição sem gerar arquivo: campos faltantes, vazios e prévia. |
+| `gerar_peticoes_massa` | Uma petição por linha da planilha a partir do modelo Word, em PDF via LibreOffice headless. |
 
 Prompts MCP prontos: `resumir_para_leigo`, `perguntas_para_advogado`
 e `o_que_mudou`.
@@ -89,6 +91,44 @@ Exemplo de configuração de cliente MCP em
 - `dataHoraUltimaAtualizacao` é a atualização da base, **não** a data da
   última movimentação.
 
+## Petições em massa (planilha + modelo Word → PDFs)
+
+Mala direta documental, 100% local, no espírito da mala direta do
+LibreOffice: centenas de petições em minutos, sem enviar dado nenhum
+para servidor.
+
+```bash
+pip install "datajud-mcp[peticoes]"   # python-docx + openpyxl
+# PDF em lote requer o LibreOffice instalado (soffice no PATH)
+```
+
+1. **Monte o database** no Excel ou no LibreOffice Calc: uma linha por
+   petição, e o **cabeçalho com o nome exato dos campos** (`nome`,
+   `cpf`, `processo`, `valor`…). Salve como `.xlsx` ou `.csv`.
+2. **Escreva o modelo** em Word (`.docx`) — pode ser um modelo que você
+   já usa — marcando onde cada dado entra:
+   - `{{nome}}` para texto da coluna `nome` (vale em parágrafos,
+     tabelas, cabeçalho e rodapé);
+   - `{{imagem:comprovante}}` **sozinho num parágrafo** para inserir
+     imagem; a célula guarda o caminho do arquivo (relativo à pasta
+     da planilha, se não for absoluto).
+3. **Confira antes**: `analisar_modelo_peticao` mostra campos sem
+   coluna, células vazias e a prévia da primeira linha, sem gerar nada.
+4. **Gere**: `gerar_peticoes_massa` cria um `.docx` por linha e converte
+   todos de uma vez com o LibreOffice headless. O nome do arquivo
+   aceita `{{campo}}` e `{{linha}}` (ex.: `peticao-{{nome}}`), nunca
+   sobrescreve sem pedir, e erro numa linha não derruba o lote.
+
+Exemplo fictício pronto em
+[`examples/peticoes/`](examples/peticoes/): rode
+`gerar_modelo_exemplo.py` e use `clientes-exemplo.csv`.
+
+Limitações honestas: a substituição é por parágrafo, mantendo o estilo
+do primeiro trecho — negrito/itálico no meio de parágrafo com
+placeholder pode se perder. E o essencial: **confira cada petição
+gerada antes de protocolar**; automação não substitui a revisão do
+advogado, e dados sensíveis da planilha devem ficar só na sua máquina.
+
 ## Cuidados de uso
 
 - Respeite os [termos do DataJud](https://datajud-wiki.cnj.jus.br/api-publica/):
@@ -113,8 +153,9 @@ pytest -q
 
 A v0.2 entregou DJEN, glossário, novidades, estatísticas, linha do
 tempo, lote, relatório, links oficiais, cache, LexML e prompts.
-O que restou (RAG sobre a TPU completa, monitoramento agendado,
-PyPI) está em [ROADMAP.md](ROADMAP.md).
+A v0.3 adicionou petições em massa (planilha + modelo Word → PDFs
+via LibreOffice). O que restou (RAG sobre a TPU completa,
+monitoramento agendado, PyPI) está em [ROADMAP.md](ROADMAP.md).
 
 ## Licença
 

@@ -59,6 +59,15 @@ agressiva de site de tribunal. Cada item entra com testes offline
 11. **Prompts MCP prontos**: “resuma para leigo”, “prepare perguntas
     para o advogado”, “o que mudou desde a última consulta”.
 
+## v0.3 — petições em massa (entregue ✅)
+
+12. **Petições em massa** (`analisar_modelo_peticao` +
+    `gerar_peticoes_massa`): planilha Excel/CSV (database montado no
+    LibreOffice Calc ou Excel, cabeçalho = nome dos campos) + modelo
+    Word do usuário com `{{campo}}` e `{{imagem:campo}}`, gerando um
+    PDF por linha via LibreOffice headless em lote. Tudo local;
+    dependências no extra `[peticoes]`.
+
 ## Fora do escopo (de propósito)
 
 - Busca por nome/CPF/CNPJ raspando portais de tribunais: frágil,
