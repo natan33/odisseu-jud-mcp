@@ -22,6 +22,8 @@ from .client import DataJudClient, resumir_andamento
 from .djen import DjenClient
 from .glossario import explicar_movimentacao as _explicar_mov
 from .lexml import LexmlClient
+from .peticoes import analisar_modelo_peticao as _analisar_peticao
+from .peticoes import gerar_peticoes_massa as _gerar_peticoes
 from .cnj import explicar_numero_cnj as _explicar
 from .cnj import validar_numero_cnj as _validar
 
@@ -157,6 +159,31 @@ def pesquisar_lexml(termo: str, limite: int = 5) -> dict:
     """Pesquisa legislação/jurisprudência no acervo público do LexML
     por termo, com link para a fonte oficial quando houver."""
     return _lexml.pesquisar(termo, limite=limite)
+
+
+@mcp.tool()
+def analisar_modelo_peticao(planilha: str, modelo: str) -> dict:
+    """Confere planilha (.xlsx/.csv) × modelo Word (.docx) de petição
+    sem gerar arquivo: colunas, campos {{campo}} e {{imagem:campo}}
+    pedidos pelo modelo, campos faltantes, linhas com vazios e prévia
+    da primeira linha. Requer o extra [peticoes]."""
+    return _analisar_peticao(planilha, modelo)
+
+
+@mcp.tool()
+def gerar_peticoes_massa(planilha: str, modelo: str, pasta_saida: str,
+                         gerar_pdf: bool = True,
+                         padrao_nome: str = "peticao-{{linha}}",
+                         largura_imagem_cm: float = 12,
+                         sobrescrever: bool = False) -> dict:
+    """Gera uma petição por linha da planilha a partir do modelo Word,
+    convertendo em PDF em lote via LibreOffice headless. Tudo local;
+    confira cada petição antes de protocolar. Requer o extra
+    [peticoes] e, para PDF, o LibreOffice instalado."""
+    return _gerar_peticoes(planilha, modelo, pasta_saida,
+                           gerar_pdf=gerar_pdf, padrao_nome=padrao_nome,
+                           largura_imagem_cm=largura_imagem_cm,
+                           sobrescrever=sobrescrever)
 
 
 @mcp.prompt()
