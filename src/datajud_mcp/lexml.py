@@ -50,6 +50,13 @@ class LexmlClient:
         if status != 200:
             return {"ok": False, "status": status,
                     "erro": re.sub(r"\s+", " ", texto)[:500]}
+        if "verificação de segurança" in texto.lower():
+            return {"ok": False, "status": status, "erro": (
+                "O LexML respondeu com uma página de verificação de "
+                "segurança (proteção contra robôs) em vez do XML da "
+                "busca. Tente de outra rede ou consulte direto em "
+                "lexml.gov.br; isso não significa que não haja "
+                "resultados.")}
         try:
             raiz = ET.fromstring(texto)
         except ET.ParseError:

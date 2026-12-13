@@ -54,3 +54,13 @@ def test_limite_e_erros():
         .pesquisar("lei")["ok"] is False
     assert LexmlClient(transporte=transporte(texto="<xml quebrado")) \
         .pesquisar("lei")["ok"] is False
+
+
+def test_pagina_de_verificacao_de_seguranca_e_explicada():
+    cliente = LexmlClient(transporte=lambda *a: (
+        200, "<html><title>Verificação de segurança — Senado Federal"
+             "</title></html>"))
+    resultado = cliente.pesquisar("consumidor")
+    assert resultado["ok"] is False
+    assert "verificação de segurança" in resultado["erro"]
+    assert "não significa que não haja resultados" in resultado["erro"]
