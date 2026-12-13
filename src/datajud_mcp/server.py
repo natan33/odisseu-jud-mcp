@@ -12,9 +12,12 @@ try:  # SDK MCP 2.x
 except ImportError:  # SDK MCP 1.x
     from mcp.server.fastmcp import FastMCP
 
+from .analise import estatisticas_processo as _estatisticas
 from .analise import linha_do_tempo as _linha_do_tempo
+from .analise import verificar_novidades as _novidades
 from .client import DataJudClient, resumir_andamento
 from .djen import DjenClient
+from .glossario import explicar_movimentacao as _explicar_mov
 from .cnj import explicar_numero_cnj as _explicar
 from .cnj import validar_numero_cnj as _validar
 
@@ -98,6 +101,28 @@ def linha_do_tempo(numero: str, alias: str | None = None) -> dict:
     do DJEN, ordenadas. Se uma fonte falhar, devolve a outra com aviso."""
     return _linha_do_tempo(_client.consultar_processo(numero, alias=alias),
                            _djen.consultar_publicacoes(numero))
+
+
+@mcp.tool()
+def explicar_movimentacao(nome: str, codigo: int | None = None) -> dict:
+    """Explica uma movimentação em linguagem simples, com categoria
+    e relevância. Explicação geral, não é aconselhamento jurídico."""
+    return _explicar_mov(nome, codigo)
+
+
+@mcp.tool()
+def verificar_novidades(numero: str, desde: str,
+                        alias: str | None = None) -> dict:
+    """Movimentações posteriores à data ISO informada (ex.: 2026-12-01).
+    Serve para monitoramento: mudou algo desde a última consulta?"""
+    return _novidades(_client.consultar_processo(numero, alias=alias), desde)
+
+
+@mcp.tool()
+def estatisticas_processo(numero: str, alias: str | None = None) -> dict:
+    """Tempo total, movimentações por ano, maior período parado e dias
+    corridos/úteis (estimativa nacional) desde a última movimentação."""
+    return _estatisticas(_client.consultar_processo(numero, alias=alias))
 
 
 def main() -> None:
