@@ -12,12 +12,15 @@ try:  # SDK MCP 2.x
 except ImportError:  # SDK MCP 1.x
     from mcp.server.fastmcp import FastMCP
 
+from .analise import linha_do_tempo as _linha_do_tempo
 from .client import DataJudClient, resumir_andamento
+from .djen import DjenClient
 from .cnj import explicar_numero_cnj as _explicar
 from .cnj import validar_numero_cnj as _validar
 
 mcp = FastMCP("datajud-mcp")
 _client = DataJudClient()
+_djen = DjenClient()
 
 
 @mcp.tool()
@@ -76,6 +79,25 @@ def resumir_andamento_processo(numero: str, alias: str | None = None) -> dict:
     """Resumo determinístico do andamento: onde está, última movimentação
     e há quantos dias não se move na base do DataJud."""
     return resumir_andamento(_client.consultar_processo(numero, alias=alias))
+
+
+@mcp.tool()
+def consultar_publicacoes(numero: str) -> dict:
+    """Publicações/intimações do processo no DJEN (PJe Comunica).
+
+    Fonte pública sem autenticação; traz texto, partes e advogados.
+    Redes fora do Brasil recebem HTTP 403 geográfico, explicado na
+    resposta. Ausência de publicação não prova inexistência.
+    """
+    return _djen.consultar_publicacoes(numero)
+
+
+@mcp.tool()
+def linha_do_tempo(numero: str, alias: str | None = None) -> dict:
+    """Cronologia unificada: movimentações do DataJud + publicações
+    do DJEN, ordenadas. Se uma fonte falhar, devolve a outra com aviso."""
+    return _linha_do_tempo(_client.consultar_processo(numero, alias=alias),
+                           _djen.consultar_publicacoes(numero))
 
 
 def main() -> None:
