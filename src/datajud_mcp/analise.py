@@ -4,6 +4,10 @@ from __future__ import annotations
 
 from collections import Counter
 from datetime import date, datetime, timedelta, timezone
+import time as _time
+
+from .client import resumir_andamento
+from .cnj import explicar_numero_cnj as _explicar_numero
 
 
 def linha_do_tempo(consulta_datajud: dict, consulta_djen: dict) -> dict:
@@ -198,4 +202,99 @@ def estatisticas_processo(consulta: dict,
             "Dias úteis são estimativa nacional (seg–sex sem feriados "
             "nacionais calculados localmente); não incluem feriados "
             "locais, pontos facultativos nem recesso forense."],
+    }
+
+
+LIMITE_LOTE = 10
+
+
+def consultar_lote(client, numeros: list[str], intervalo_s: float = 0.5,
+                   dormir=_time.sleep) -> dict:
+    """Consulta até 10 números, espaçando chamadas; erro isolado não
+    derruba os demais. Ordena por dias parado (maior primeiro)."""
+    if len(numeros) > LIMITE_LOTE:
+        return {"ok": False, "erro": (
+            f"Lote limitado a {LIMITE_LOTE} números por chamada, para "
+            "respeitar o limite de requisições da API pública.")}
+    resultados = []
+    for indice, numero in enumerate(numeros):
+        if indice and intervalo_s > 0:
+            dormir(intervalo_s)
+        try:
+            consulta = client.consultar_processo(numero)
+            resumo = resumir_andamento(consulta)
+            resultados.append({"numero": numero, **resumo})
+        except Exception as exc:  # número malformado etc.
+            resultados.append({"numero": numero, "ok": False,
+                               "erro": str(exc)})
+    resultados.sort(
+        key=lambda r: (r.get("dias_desde_ultima_movimentacao") is None,
+                       -(r.get("dias_desde_ultima_movimentacao") or 0)))
+    return {"ok": True, "total": len(resultados), "resultados": resultados}
+
+
+def gerar_relatorio(consulta: dict) -> dict:
+    """Relatório Markdown da capa/resumo/últimas movimentações."""
+    resumo = resumir_andamento(consulta)
+    if not resumo.get("ok"):
+        return {"ok": False, "erro": resumo.get("erro")}
+    linhas = [f"# Processo {consulta.get('numero_formatado')}", ""]
+    if not resumo.get("encontrado"):
+        linhas.append("Não encontrado no DataJud neste tribunal.")
+    else:
+        ultima = resumo.get("ultima_movimentacao") or {}
+        linhas += [
+            f"- **Tribunal:** {resumo.get('tribunal')} "
+            f"({resumo.get('grau')})",
+            f"- **Órgão julgador:** {resumo.get('orgao_julgador')}",
+            f"- **Classe:** {resumo.get('classe')}",
+            f"- **Ajuizamento:** {resumo.get('data_ajuizamento')}",
+            f"- **Movimentações no DataJud:** "
+            f"{resumo.get('total_movimentacoes')}",
+            f"- **Última movimentação:** {ultima.get('nome')} "
+            f"em {ultima.get('data_hora')} "
+            f"({resumo.get('dias_desde_ultima_movimentacao')} dias atrás "
+            "na base)",
+            "",
+            "## Últimas movimentações",
+            "",
+        ]
+        processo = (consulta.get("processos") or [{}])[0]
+        for mov in (processo.get("movimentacoes") or [])[-10:]:
+            linhas.append(f"- {mov.get('data_hora')} — {mov.get('nome')}")
+    avisos = resumo.get("avisos") or []
+    if avisos:
+        linhas += ["", "## Avisos", ""]
+        linhas += [f"- {aviso}" for aviso in avisos]
+    linhas += ["", "_Gerado pelo datajud-mcp a partir da API pública do "
+               "DataJud (CNJ). Confira no site do tribunal antes de "
+               "tomar qualquer decisão._"]
+    return {"ok": True, "numero_formatado": consulta.get("numero_formatado"),
+            "markdown": "\n".join(linhas)}
+
+
+def links_oficiais(numero: str) -> dict:
+    """Só links verificados; nada de URL de tribunal inventada."""
+    explicacao = _explicar_numero(numero)
+    if not explicacao.get("numero_formatado"):
+        return {"ok": False, "erro": explicacao.get("erro")}
+    links = [
+        {"nome": "DJEN — consulta pública de comunicações",
+         "url": "https://comunica.pje.jus.br/"},
+        {"nome": "DataJud — documentação da API pública (CNJ)",
+         "url": "https://datajud-wiki.cnj.jus.br/api-publica/"},
+    ]
+    if explicacao.get("alias_datajud") == "tjba":
+        links.append({
+            "nome": "TJBA — consulta pública PJe 1º grau (verificado)",
+            "url": "https://pje1g-consulta.tjba.jus.br/"})
+    return {
+        "ok": True,
+        "numero_formatado": explicacao["numero_formatado"],
+        "tribunal": explicacao.get("tribunal"),
+        "alias_datajud": explicacao.get("alias_datajud"),
+        "links": links,
+        "avisos": ["Links de consulta de outros tribunais não são "
+                   "listados para não inventar URL; use o site oficial "
+                   "do tribunal indicado acima."],
     }

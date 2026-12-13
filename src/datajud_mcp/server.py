@@ -12,7 +12,10 @@ try:  # SDK MCP 2.x
 except ImportError:  # SDK MCP 1.x
     from mcp.server.fastmcp import FastMCP
 
+from .analise import consultar_lote as _lote
 from .analise import estatisticas_processo as _estatisticas
+from .analise import gerar_relatorio as _relatorio
+from .analise import links_oficiais as _links
 from .analise import linha_do_tempo as _linha_do_tempo
 from .analise import verificar_novidades as _novidades
 from .client import DataJudClient, resumir_andamento
@@ -123,6 +126,28 @@ def estatisticas_processo(numero: str, alias: str | None = None) -> dict:
     """Tempo total, movimentações por ano, maior período parado e dias
     corridos/úteis (estimativa nacional) desde a última movimentação."""
     return _estatisticas(_client.consultar_processo(numero, alias=alias))
+
+
+@mcp.tool()
+def consultar_lote(numeros: list[str]) -> dict:
+    """Consulta até 10 processos de uma vez (resumo de cada um),
+    espaçando as chamadas e ordenando por quem está parado há mais
+    tempo. Erro num número não derruba os demais."""
+    return _lote(_client, numeros)
+
+
+@mcp.tool()
+def gerar_relatorio(numero: str, alias: str | None = None) -> dict:
+    """Relatório em Markdown: capa, resumo, últimas movimentações e
+    avisos, pronto para colar num e-mail ou conversa."""
+    return _relatorio(_client.consultar_processo(numero, alias=alias))
+
+
+@mcp.tool()
+def links_oficiais(numero: str) -> dict:
+    """Links oficiais verificados (DJEN, DataJud e, quando conhecido,
+    consulta pública do tribunal) a partir do número CNJ."""
+    return _links(numero)
 
 
 def main() -> None:

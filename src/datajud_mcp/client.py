@@ -12,6 +12,7 @@ Cuidados incorporados:
 
 from __future__ import annotations
 
+import copy
 import json
 import os
 import re
@@ -57,12 +58,15 @@ def normalizar_data(valor) -> str | None:
 class DataJudClient:
     def __init__(self, api_key: str | None = None, timeout: float = 60.0,
                  transporte: Transporte | None = None,
-                 buscar_chave_na_wiki: bool = True):
+                 buscar_chave_na_wiki: bool = True,
+                 cache_ttl_s: float = 300.0):
         self.api_key = api_key or os.environ.get("DATAJUD_API_KEY")
         self.timeout = timeout
         self.transporte = transporte or _transporte_urllib
         self.buscar_chave_na_wiki = buscar_chave_na_wiki
         self._chave_origem = "ambiente" if self.api_key else None
+        self.cache_ttl_s = cache_ttl_s
+        self._cache: dict[tuple[str, str], tuple[float, dict]] = {}
 
     def _obter_chave(self) -> str | None:
         if self.api_key:
@@ -101,6 +105,13 @@ class DataJudClient:
             return {**base, "ok": False, "erro": (
                 "Tribunal sem índice conhecido na API pública do DataJud "
                 "(ex.: STF/CNJ). Informe o alias manualmente se souber.")}
+        chave_cache = (numero.digitos, alias)
+        if self.cache_ttl_s > 0:
+            guardado = self._cache.get(chave_cache)
+            if guardado and time.monotonic() - guardado[0] < self.cache_ttl_s:
+                resultado = copy.deepcopy(guardado[1])
+                resultado["cache"] = True
+                return resultado
         chave = self._obter_chave()
         if not chave:
             return {**base, "ok": False, "erro": (
@@ -143,14 +154,19 @@ class DataJudClient:
             "A base do DataJud pode estar atrasada em relação ao site do "
             "tribunal; confira a data da última movimentação antes de "
             "concluir o andamento.")
-        return {
+        resultado = {
             **base, "ok": True, "status": status, "tempo_ms": tempo_ms,
             "chave_origem": self._chave_origem,
             "total_hits": ((payload.get("hits") or {}).get("total") or {})
             .get("value", len(processos)),
             "processos": processos,
             "avisos": avisos,
+            "cache": False,
         }
+        if self.cache_ttl_s > 0:
+            self._cache[chave_cache] = (time.monotonic(),
+                                        copy.deepcopy(resultado))
+        return resultado
 
     @staticmethod
     def _normalizar_processo(fonte: dict) -> dict:
