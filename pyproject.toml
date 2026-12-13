@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "datajud-mcp"
-version = "0.1.0"
+version = "0.2.0"
 description = "Servidor MCP em Python para consultar processos públicos pelo número CNJ via DataJud"
 readme = "README.md"
 license = { text = "MIT" }

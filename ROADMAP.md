@@ -4,7 +4,7 @@ Critério: nada que exija chave paga, cadastro comercial ou raspagem
 agressiva de site de tribunal. Cada item entra com testes offline
 (respostas gravadas) e aviso honesto das limitações da fonte.
 
-## v0.2 — o que mais agrega valor sem custo
+## v0.2 — entregue ✅
 
 1. **Publicações do DJEN** (`consultar_publicacoes`)
    - Fonte: API pública do Diário de Justiça Eletrônico Nacional
@@ -33,7 +33,7 @@ agressiva de site de tribunal. Cada item entra com testes offline
    - Feriados nacionais via BrasilAPI (gratuita) com fallback local
      de cálculo, sem depender dela para funcionar.
 
-## v0.3 — consolidação
+## v0.3 — consolidação (entregue na v0.2 ✅)
 
 5. **Linha do tempo unificada** (`linha_do_tempo`): DataJud + DJEN na
    mesma cronologia, deduplicando o que aparecer nas duas fontes.
@@ -50,7 +50,7 @@ agressiva de site de tribunal. Cada item entra com testes offline
 9. **Cache local com TTL** e backoff: menos chamadas repetidas,
    respeito ao limite da API pública.
 
-## v0.4 — pesquisa jurídica (ainda gratuita)
+## v0.4 — pesquisa jurídica (entregue na v0.2 ✅)
 
 10. **Jurisprudência e legislação via LexML** (`pesquisar_lexml`):
     busca no acervo público do LexML (SRU/XML, sem chave) por termo,
@@ -68,3 +68,13 @@ agressiva de site de tribunal. Cada item entra com testes offline
   do CNJ, conforme os termos da API pública.
 - Dados de clientes, do empregador ou de processos reais nos exemplos
   e testes: só números públicos da documentação oficial.
+
+## Ainda em aberto
+
+- RAG sobre a TPU completa (classes, assuntos e movimentos) para
+  explicar qualquer código, não só as movimentações comuns.
+- Pipeline agendado de monitoramento de uma lista de processos, com
+  aviso de mudança (a peça `verificar_novidades` já existe).
+- Publicação no PyPI.
+- Validação do DJEN a partir de uma rede no Brasil (deste ambiente
+  de desenvolvimento ele retorna 403 geográfico, como documentado).
