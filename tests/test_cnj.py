@@ -1,6 +1,6 @@
 import pytest
 
-from datajud_mcp.cnj import parse_numero_cnj, validar_numero_cnj
+from odisseu_jud_mcp.cnj import parse_numero_cnj, validar_numero_cnj
 
 # Números públicos de exemplo da documentação oficial.
 TRF1 = "0000832-35.2018.4.01.3202"
@@ -44,7 +44,7 @@ def test_validar_retorna_resumo():
 
 
 def test_explicar_numero_revela_ano_ramo_e_tribunal():
-    from datajud_mcp.cnj import explicar_numero_cnj
+    from odisseu_jud_mcp.cnj import explicar_numero_cnj
 
     resultado = explicar_numero_cnj(TRF1)
     assert resultado["valido"] is True
@@ -57,7 +57,7 @@ def test_explicar_numero_revela_ano_ramo_e_tribunal():
 
 
 def test_explicar_justica_estadual_e_eleitoral():
-    from datajud_mcp.cnj import explicar_numero_cnj
+    from odisseu_jud_mcp.cnj import explicar_numero_cnj
 
     estadual = explicar_numero_cnj("0000001-74.2026.8.26.0001")
     assert estadual["ramo_justica"] == "Justiça Estadual"

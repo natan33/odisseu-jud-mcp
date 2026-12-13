@@ -1,1 +1,1 @@
-{"mcpServers":{"datajud":{"command":"datajud-mcp","env":{"DATAJUD_API_KEY":"opcional: sem ela, a chave pública é buscada na wiki oficial do CNJ"}}}}
+{"mcpServers":{"odisseu-jud":{"command":"odisseu-jud-mcp","env":{"DATAJUD_API_KEY":"opcional: sem ela, a chave pública é buscada na wiki oficial do CNJ"}}}}

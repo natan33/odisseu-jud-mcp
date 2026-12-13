@@ -1,7 +1,7 @@
 import json
 from datetime import datetime, timezone
 
-from datajud_mcp.client import DataJudClient, normalizar_data, resumir_andamento
+from odisseu_jud_mcp.client import DataJudClient, normalizar_data, resumir_andamento
 
 RESPOSTA_GRAVADA = {
     "hits": {

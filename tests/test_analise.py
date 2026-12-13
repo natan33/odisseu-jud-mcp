@@ -1,8 +1,8 @@
 from datetime import date, datetime, timezone
 
-from datajud_mcp.analise import (dias_uteis_entre, estatisticas_processo,
+from odisseu_jud_mcp.analise import (dias_uteis_entre, estatisticas_processo,
                                  feriados_nacionais, verificar_novidades)
-from datajud_mcp.glossario import explicar_movimentacao
+from odisseu_jud_mcp.glossario import explicar_movimentacao
 
 CONSULTA = {
     "ok": True,

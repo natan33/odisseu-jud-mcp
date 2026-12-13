@@ -1,4 +1,4 @@
-from datajud_mcp.lexml import LexmlClient
+from odisseu_jud_mcp.lexml import LexmlClient
 
 XML_GRAVADO = """<?xml version="1.0" encoding="UTF-8"?>
 <searchRetrieveResponse xmlns="http://www.loc.gov/zing/srw/">

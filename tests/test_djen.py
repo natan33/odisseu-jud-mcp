@@ -1,7 +1,7 @@
 import json
 
-from datajud_mcp.analise import linha_do_tempo
-from datajud_mcp.djen import DjenClient
+from odisseu_jud_mcp.analise import linha_do_tempo
+from odisseu_jud_mcp.djen import DjenClient
 
 NUMERO = "0000832-35.2018.4.01.3202"
 

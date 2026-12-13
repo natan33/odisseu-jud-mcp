@@ -7,7 +7,7 @@ import pytest
 docx = pytest.importorskip("docx")
 openpyxl = pytest.importorskip("openpyxl")
 
-from datajud_mcp.peticoes import (analisar_modelo_peticao,
+from odisseu_jud_mcp.peticoes import (analisar_modelo_peticao,
                                   gerar_peticoes_massa, ler_planilha)
 
 PNG_1X1 = base64.b64decode(

@@ -1,4 +1,4 @@
-# datajud-mcp
+# odisseu-jud-mcp
 
 Servidor [MCP](https://modelcontextprotocol.io) em Python para consultar
 processos públicos brasileiros pelo número único CNJ, usando as fontes públicas e gratuitas do CNJ —
@@ -41,7 +41,7 @@ Requer Python 3.10+.
 
 ```bash
 pip install .
-datajud-mcp
+odisseu-jud-mcp
 ```
 
 Ou, em desenvolvimento:
@@ -49,7 +49,7 @@ Ou, em desenvolvimento:
 ```bash
 pip install -e ".[dev]"
 pytest -q
-python -m datajud_mcp.server
+python -m odisseu_jud_mcp.server
 ```
 
 A chave pública do DataJud é lida de `DATAJUD_API_KEY`; sem ela, o
@@ -98,7 +98,7 @@ LibreOffice: centenas de petições em minutos, sem enviar dado nenhum
 para servidor.
 
 ```bash
-pip install "datajud-mcp[peticoes]"   # python-docx + openpyxl
+pip install "odisseu-jud-mcp[peticoes]"   # python-docx + openpyxl
 # PDF em lote requer o LibreOffice instalado (soffice no PATH)
 ```
 

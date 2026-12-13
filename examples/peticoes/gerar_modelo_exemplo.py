@@ -1,6 +1,6 @@
 """Gera modelo-exemplo.docx e comprovante-exemplo.png (dados fictícios).
 
-Uso: pip install "datajud-mcp[peticoes]" && python gerar_modelo_exemplo.py
+Uso: pip install "odisseu-jud-mcp[peticoes]" && python gerar_modelo_exemplo.py
 Depois, peça ao agente: analisar_modelo_peticao e gerar_peticoes_massa
 com clientes-exemplo.csv, modelo-exemplo.docx e uma pasta de saída.
 """

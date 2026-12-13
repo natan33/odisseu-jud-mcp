@@ -1,7 +1,7 @@
 import json
 
-from datajud_mcp.analise import consultar_lote, gerar_relatorio, links_oficiais
-from datajud_mcp.client import DataJudClient
+from odisseu_jud_mcp.analise import consultar_lote, gerar_relatorio, links_oficiais
+from odisseu_jud_mcp.client import DataJudClient
 from test_analise import CONSULTA
 from test_client import transporte_falso
 
